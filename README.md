@@ -12,7 +12,7 @@ Not always. If you only want one app and have no computer handy, the Downloader 
 
 ## Download
 
-Get the installer for your computer from the [latest release](https://github.com/zar-iffs/dropin-tv/releases/latest). Each release lists a `SHA256SUMS` file so you can check what you downloaded.
+Get the installer for your computer from the [newest release](https://github.com/zar-iffs/dropin-tv/releases). Each release lists a `SHA256SUMS` file so you can check what you downloaded.
 
 | Computer | File |
 | --- | --- |
