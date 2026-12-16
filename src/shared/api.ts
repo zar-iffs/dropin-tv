@@ -135,3 +135,36 @@ export interface FeaturedApp {
   /** The version on the TV, or null. */
   installed: string | null
 }
+
+/** What the window can ask the app to do. Everything else stays in the main process. */
+export interface DropInApi {
+  // The TV
+  status(): Promise<ConnStatus>
+  findTvs(): Promise<FoundTv[]>
+  connect(host: string): Promise<ConnStatus>
+  disconnect(): Promise<void>
+  pair(host: string, pairPort: number, code: string, connectPort: number): Promise<ApplyResult>
+  // Apps
+  /** Opens the system file picker; returns the chosen paths. */
+  pickApks(): Promise<string[]>
+  /** The real path of a file dropped on the window. */
+  pathOf(file: File): string
+  inspect(paths: string[]): Promise<{ files: AppFile[]; skipped: Skipped[] }>
+  /** Installs the given files one after another; each is read and checked again first. */
+  install(paths: string[]): Promise<InstallResult[]>
+  stopInstall(): Promise<void>
+  listFeatured(): Promise<FeaturedApp[]>
+  installFeatured(id: string): Promise<InstallResult>
+  // Details drawer and reports
+  sessionLog(): Promise<string>
+  copyText(text: string): Promise<void>
+  openLink(url: string): Promise<void>
+  // Events from the app; each returns a function that stops listening.
+  onStatus(cb: (s: ConnStatus) => void): () => void
+  onLog(cb: (l: LogLine) => void): () => void
+  onProgress(cb: (p: DownloadProgress | (Progress & { tool: 'install' })) => void): () => void
+}
+
+declare global {
+  interface Window { dropin: DropInApi }
+}
