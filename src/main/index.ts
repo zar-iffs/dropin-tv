@@ -1,6 +1,7 @@
 // Window and wiring: the window can only ask for the things in DropInApi, and every argument is checked here.
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
 import { join } from 'node:path'
+import { checkDebugOff } from './debugoff'
 import { discover } from './discover'
 import { installFeatured, listFeatured } from './featured'
 import { inspect, installOne } from './install'
@@ -34,11 +35,14 @@ function wire(): void {
   ipcMain.handle('tv:find', () => discover())
   ipcMain.handle('tv:connect', (_e, host) => T.connect(str(host, 100)))
   ipcMain.handle('tv:disconnect', () => { T.disconnect() })
+  ipcMain.handle('tv:checkOff', () => checkDebugOff())
   ipcMain.handle('tv:pair', async (_e, host, pairPort, code, connectPort) => {
     const r = await pair(str(host, 100), num(pairPort), str(code, 6), num(connectPort))
     return r
   })
   ipcMain.handle('apps:pick', async () => {
+    // For trying the app without a file dialog (development only): DROPIN_TEST_PICK=a.apk,b.apk
+    if (!app.isPackaged && process.env['DROPIN_TEST_PICK']) return process.env['DROPIN_TEST_PICK'].split(',')
     const r = await dialog.showOpenDialog(win!, { title: 'Choose app files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Android apps', extensions: ['apk'] }] })
     return r.canceled ? [] : r.filePaths
   })

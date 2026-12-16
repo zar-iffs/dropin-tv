@@ -6,12 +6,19 @@
   "license": "MIT",
   "author": "zar-iffs",
   "homepage": "https://github.com/zar-iffs/dropin-tv",
-  "repository": { "type": "git", "url": "https://github.com/zar-iffs/dropin-tv.git" },
-  "bugs": { "url": "https://github.com/zar-iffs/dropin-tv/issues" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zar-iffs/dropin-tv.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zar-iffs/dropin-tv/issues"
+  },
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "fake-tv": "tsx scripts/fake-tv.ts",
+    "contrast": "node scripts/contrast.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "dist:mac": "electron-vite build && electron-builder --mac --publish never",
@@ -32,6 +39,8 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/poppins": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

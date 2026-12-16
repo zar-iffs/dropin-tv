@@ -13,6 +13,7 @@ const api: DropInApi = {
   findTvs: () => call('tv:find'),
   connect: (host) => call('tv:connect', host),
   disconnect: () => call('tv:disconnect'),
+  checkDebugOff: () => call('tv:checkOff'),
   pair: (host, pairPort, code, connectPort) => call('tv:pair', host, pairPort, code, connectPort),
   pickApks: () => call('apps:pick'),
   pathOf: (file) => webUtils.getPathForFile(file),

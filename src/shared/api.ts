@@ -143,6 +143,8 @@ export interface DropInApi {
   findTvs(): Promise<FoundTv[]>
   connect(host: string): Promise<ConnStatus>
   disconnect(): Promise<void>
+  /** Lets go of the TV, then says whether its debugging port still answers. */
+  checkDebugOff(): Promise<{ off: boolean; summary: string }>
   pair(host: string, pairPort: number, code: string, connectPort: number): Promise<ApplyResult>
   // Apps
   /** Opens the system file picker; returns the chosen paths. */
