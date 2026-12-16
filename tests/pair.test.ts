@@ -149,3 +149,16 @@ describe('checkSha256', () => {
     expect(existsSync(f)).toBe(false)
   })
 })
+
+describe('pair never throws', () => {
+  it('answers in plain words when adb cannot be started', async () => {
+    const data = mkdtempSync(join(tmpdir(), 'dropin-nopair-'))
+    configurePaths(data)
+    mkdirSync(join(data, 'tools', 'platform-tools'), { recursive: true })
+    writeFileSync(join(data, 'tools', 'platform-tools', 'adb'), 'not executable')
+    const r = await pair('192.168.1.50', 37000, '123456', 41000, async () => 'open')
+    expect(r.ok).toBe(false)
+    expect(r.summary).toMatch(/Pairing didn't finish/)
+    expect(r.summary).not.toMatch(/EACCES|spawn/)
+  })
+})

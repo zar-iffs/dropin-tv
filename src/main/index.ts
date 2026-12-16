@@ -46,9 +46,11 @@ function wire(): void {
     const r = await dialog.showOpenDialog(win!, { title: 'Choose app files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Android apps', extensions: ['apk'] }] })
     return r.canceled ? [] : r.filePaths
   })
-  ipcMain.handle('apps:inspect', (_e, p) => inspect(paths_(p)))
+  ipcMain.handle('apps:inspect', (_e, p) => alone(() => inspect(paths_(p))))
   ipcMain.handle('apps:install', (_e, p) => alone(async () => {
-    const { files, skipped } = await inspect(paths_(p))
+    let inspected: Awaited<ReturnType<typeof inspect>>
+    try { inspected = await inspect(paths_(p)) } catch { return [{ file: '', ok: false, summary: 'Lost the TV. Wake it and try again.', warnings: [] }] }
+    const { files, skipped } = inspected
     const out: InstallResult[] = skipped.map((s) => ({ file: s.file, ok: false, summary: s.reason, warnings: [] }))
     stops.begin('install')
     for (const f of files) {

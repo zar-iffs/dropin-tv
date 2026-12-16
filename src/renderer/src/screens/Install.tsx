@@ -35,7 +35,7 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
   const run = async (job: () => Promise<InstallResult[]>): Promise<void> => {
     if (running.current) return
     running.current = true; setBusy(true); onBusy(true); setStopping(false); setPct(0); setLabel(s.readingFiles)
-    try { onDone(await job()) } finally { running.current = false; setBusy(false); onBusy(false) }
+    try { onDone(await job()) } catch { onDone([{ file: '', ok: false, summary: s.installFailed, warnings: [] }]) } finally { running.current = false; setBusy(false); onBusy(false) }
   }
 
   const name = status.probe?.model || status.host || ''
@@ -46,7 +46,7 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
       {(featured === null || featured.length > 0) && (
         <section className="card" aria-label={s.featuredTitle}>
           <h2>{s.featuredTitle}</h2>
-          {featured === null && <p className="muted" role="status">{s.lookingForTvs}</p>}
+          {featured === null && <p className="muted" role="status">{s.checkingGithub}</p>}
           {featured?.map((f) => {
             const same = f.installed !== null && f.installed === f.latest
             const text = f.installed === null ? s.featuredInstall : same ? s.featuredAgain : s.featuredUpdate
@@ -67,9 +67,9 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
 
       <section
         className={`drop${over ? ' over' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+        onDragOver={(e) => { e.preventDefault(); setOver(!busy) }}
         onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); void add([...e.dataTransfer.files].map((f) => window.dropin.pathOf(f))) }}
+        onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) void add([...e.dataTransfer.files].map((f) => window.dropin.pathOf(f))) }}
       >
         <span className="big">{over ? s.dropOver : s.dropTitle}</span>
         <p className="muted">{s.dropHint}</p>
@@ -100,7 +100,7 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
 
       {busy && (
         <section className="card" role="status">
-          <p>{label}</p><div className="bar"><div style={{ width: `${pct}%` }} /></div>
+          <p>{label}</p><div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label}><div style={{ width: `${pct}%` }} /></div>
           <div><button disabled={stopping} onClick={() => { setStopping(true); void window.dropin.stopInstall() }}>{stopping ? s.stopping : s.stop}</button></div>
         </section>
       )}

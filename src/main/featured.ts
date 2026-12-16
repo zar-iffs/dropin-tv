@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apkInfo } from './apk'
 import { t, UiError } from './i18n'
-import { inspect, installOne } from './install'
+import { inspect, installOne, lostTv } from './install'
 import * as known from './known'
 import { log } from './log'
 import * as stops from './stop'
@@ -80,6 +80,7 @@ async function download(url: string, max: number, fetchImpl: typeof fetch): Prom
     const next = res.headers.get('location')
     if (res.status >= 300 && res.status < 400 && next) { u = new URL(next, u); continue }
     if (!res.ok) throw new Unreachable()
+    if (Number(res.headers.get('content-length')) > max) throw new UiError('The download is bigger than expected.')
     const data = Buffer.from(await res.arrayBuffer())
     if (data.length > max) throw new UiError('The download is bigger than expected.')
     return data
@@ -117,7 +118,16 @@ async function onTv(pkg: string): Promise<string | null> {
 export async function listFeatured(fetchImpl: typeof fetch = fetch): Promise<FeaturedApp[]> {
   return Promise.all(FEATURED.map(async (d) => {
     let latest: string | null = null
-    try { latest = (await latestRelease(d.repo, fetchImpl)).tag || null } catch { /* offline: the card still shows */ }
+    try {
+      const rel = await latestRelease(d.repo, fetchImpl)
+      latest = rel.tag || null
+      // So a file the person downloaded themselves is recognised as the official release when dropped in.
+      const sumsAsset = rel.assets.find((a) => a.name === d.sums)
+      if (sumsAsset) {
+        const sums = parseSums((await download(sumsAsset.url, SUMS_MAX, fetchImpl)).toString('utf8'))
+        for (const [file, hash] of sums) if (d.asset.test(file)) known.add(hash, { appName: d.name, version: /(\d+(?:\.\d+)*)\.apk$/.exec(file)?.[1] ?? rel.tag, source: `github.com/${d.repo}` })
+      }
+    } catch { /* offline: the card still shows */ }
     return { id: d.id, name: d.name, blurb: d.blurb, repo: d.repo, package: d.package, latest, installed: await onTv(d.package) }
   }))
 }
@@ -126,6 +136,8 @@ export async function installFeatured(id: string, onProgress: (p: Progress) => v
   const d = def(id)
   const fail = (summary: string): InstallResult => ({ file: d.name, ok: false, summary, warnings: [] })
   const dir = mkdtempSync(join(tmpdir(), 'dropin-'))
+  stops.begin('install')
+  const halt = (): InstallResult | null => (stops.stopped('install') ? fail(t('Stopped. Nothing was installed.')) : null)
   try {
     const rel = await latestRelease(d.repo, fetchImpl)
     const apkAsset = rel.assets.find((a) => d.asset.test(a.name))
@@ -134,7 +146,9 @@ export async function installFeatured(id: string, onProgress: (p: Progress) => v
     if (!sumsAsset) return fail(t("This release has no checksum file, so DropIn TV won't install it."))
     log(TASK, 'cmd', `download ${d.repo} ${rel.tag}`)
     const sums = parseSums((await download(sumsAsset.url, SUMS_MAX, fetchImpl)).toString('utf8'))
+    const stoppedA = halt(); if (stoppedA) return stoppedA
     const data = await download(apkAsset.url, APK_MAX, fetchImpl)
+    const stoppedB = halt(); if (stoppedB) return stoppedB
     const sha = createHash('sha256').update(data).digest('hex')
     if (sums.get(apkAsset.name) !== sha) return fail(t("The download doesn't match the official release. Nothing was installed."))
     if (apkInfo(data)?.package !== d.package) return fail(t("This isn't the {name} app. Nothing was installed.", { name: d.name }))
@@ -145,7 +159,6 @@ export async function installFeatured(id: string, onProgress: (p: Progress) => v
     writeFileSync(path, data)
     const { files, skipped } = await inspect([path])
     if (!files.length) return fail(skipped[0]?.reason ?? t("This doesn't look like an Android app."))
-    stops.begin('install')
     const r = await installOne(files[0], onProgress, () => stops.stopped('install'))
     if (!r.ok) return r
     for (const cmd of d.after) {
@@ -161,7 +174,9 @@ export async function installFeatured(id: string, onProgress: (p: Progress) => v
   } catch (e) {
     if (e instanceof Unreachable) return fail(t("Couldn't reach GitHub. Try again."))
     if (e instanceof UiError) return fail(e.message)
-    throw e
+    if (lostTv(e)) return fail(t('Lost the TV. Wake it and try again.'))
+    log(TASK, 'error', e instanceof Error ? e.message : String(e))
+    return fail(t("Couldn't finish the download. Try again."))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

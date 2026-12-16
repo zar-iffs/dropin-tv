@@ -33,8 +33,8 @@ export function Connect({ status }: { status: ConnStatus }): React.JSX.Element {
   const doPair = async (): Promise<void> => {
     if (!pairFor) return
     setPairing(true); setProblem('')
-    const r = await window.dropin.pair(pairFor.host, Number(pairPort), code, Number(connectPort))
-    setPairing(false)
+    let r: { ok: boolean; summary: string }
+    try { r = await window.dropin.pair(pairFor.host, Number(pairPort), code, Number(connectPort)) } catch { r = { ok: false, summary: s.pairFailed } } finally { setPairing(false) }
     if (!r.ok) { setProblem(r.summary); return }
     setPairFor(null); setCode('')
     await connect(pairFor.host)

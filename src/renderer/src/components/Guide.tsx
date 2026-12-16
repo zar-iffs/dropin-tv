@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { strings as s } from '../strings'
 
 export function Guide({ onClose }: { onClose: () => void }): React.JSX.Element {
+  useEffect(() => { const k = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
   const items = [[s.guide1Title, s.guide1Text], [s.guide2Title, s.guide2Text], [s.guide3Title, s.guide3Text], [s.guide4Title, s.guide4Text]]
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={s.guideTitle}>

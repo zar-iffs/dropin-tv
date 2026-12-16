@@ -222,7 +222,7 @@ export async function get(tool: 'platform-tools'): Promise<ApplyResult> {
     const message = (e as Error).message
     progress({ tool, received: 0, total: 0, phase: 'error', message })
     log('download', 'error', englishOf(e))
-    return { ok: false, summary: message, warnings: [] }
+    return { ok: false, summary: t("Couldn't download what pairing needs. Check your internet connection and try again."), warnings: [message] }
   }
 }
 
@@ -247,7 +247,7 @@ export async function whyPairFailed(host: string, pairPort: number, connectPort:
 /**
  * Pair with Google's adb, connect, and switch the TV to classic network ADB on 5555. Port 5555 lasts until reboot.
  */
-export async function pair(typed: string, pairPort: number, code: string, connectPort: number, knockAt: typeof knock = knock): Promise<ApplyResult> {
+async function pairInner(typed: string, pairPort: number, code: string, connectPort: number, knockAt: typeof knock = knock): Promise<ApplyResult> {
   const port = (p: unknown): boolean => Number.isInteger(p) && (p as number) >= 1 && (p as number) <= 65535
   // The TV's Wireless debugging screen shows "192.168.1.23:37123", and that often gets pasted whole into the
   // TV address box. The address is the part before the colon; the connect port has its own box.
@@ -284,4 +284,14 @@ export async function pair(typed: string, pairPort: number, code: string, connec
   await run('pair', adb, ['kill-server'], { quiet: true })
   if (!/restarting|5555/i.test(tcp.out)) return { ok: false, summary: t('Connected, but the TV did not open port 5555.'), warnings: [tcp.out.trim()] }
   return { ok: true, summary: t('Port 5555 is open until the TV reboots. Connecting now.'), warnings: [] }
+}
+
+/** Pairs, and never throws: whatever goes wrong comes back as one plain sentence (the raw text goes to Details). */
+export async function pair(typed: string, pairPort: number, code: string, connectPort: number, knockAt: typeof knock = knock): Promise<ApplyResult> {
+  try {
+    return await pairInner(typed, pairPort, code, connectPort, knockAt)
+  } catch (e) {
+    log('pair', 'error', englishOf(e))
+    return { ok: false, summary: t("Pairing didn't finish. Check the TV is on and on the same network, then try again. The Details panel at the bottom has more."), warnings: [] }
+  }
 }

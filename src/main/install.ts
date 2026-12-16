@@ -18,9 +18,11 @@ const MAX_BYTES = 1024 * 1024 * 1024
 
 /** The TV dropped off during an upload: its leftover file is removed the next time we talk to it. */
 let leftover = false
+/** An upload is under way: its file is not a leftover, and inspecting must not delete it. */
+let uploading = false
 
 async function removeLeftover(): Promise<void> {
-  if (!leftover) return
+  if (!leftover || uploading) return
   try {
     await T.tv().shell(`rm -f ${TMP} ${TMP}.b64`)
     leftover = false
@@ -65,7 +67,7 @@ export async function inspect(paths: string[]): Promise<{ files: AppFile[]; skip
         installed: await installedVersion(info.package), known: known.match(sha256)
       })
     } catch (e) {
-      if (e instanceof AdbError) throw e
+      if (e instanceof AdbError || lostTv(e)) throw e
       skipped.push({ file, reason: t("This file couldn't be read.") })
     }
   }
@@ -84,7 +86,7 @@ const reasons = (): [RegExp, string][] => [
   [/USER_RESTRICTED|VERIFICATION_FAILURE/, t('The TV blocked the install. Allow installs from unknown sources in its Settings, then try again.')]
 ]
 
-const lostTv = (e: unknown): boolean =>
+export const lostTv = (e: unknown): boolean =>
   (e instanceof AdbError && (e.code === 'closed' || e.code === 'timeout')) || (e instanceof UiError && /^Not connected to a TV/.test(e.english))
 
 /** Uploads one inspected file and installs it. Never throws for a failed install: the answer says what happened. */
@@ -101,7 +103,8 @@ export async function installOne(f: AppFile, onProgress: (p: Progress) => void, 
     }
     log(TASK, 'cmd', `install ${f.file} (${name})`)
     leftover = true
-    await T.pushB64(TASK, data, TMP, (i, n) => onProgress({ file: f.file, sent: i, total: n }), stop)
+    uploading = true
+    try { await T.pushB64(TASK, data, TMP, (i, n) => onProgress({ file: f.file, sent: i, total: n }), stop) } finally { uploading = false }
     const out = await T.sh(TASK, `pm install -r ${TMP}`, { timeoutMs: 300000 })
     await T.tv().shell(`rm -f ${TMP} ${TMP}.b64`).catch(() => {})
     leftover = false
@@ -111,6 +114,8 @@ export async function installOne(f: AppFile, onProgress: (p: Progress) => void, 
   } catch (e) {
     if (lostTv(e)) return fail(t('Lost the TV. Wake it and try again.'))
     if (e instanceof UiError && /^Stopped\./.test(e.english)) { leftover = false; return fail(t('Stopped. Nothing was installed.')) }
-    return fail(t("The TV didn't install {name}.", { name }), [e instanceof Error ? e.message : String(e)])
+    const raw = e instanceof Error ? e.message : String(e)
+    log(TASK, 'error', raw)
+    return fail(t("The TV didn't install {name}.", { name }), [t("Something went wrong while sending the file. Wake the TV, check the network and try again. The Details panel at the bottom has more.")], raw)
   }
 }

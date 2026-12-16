@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { FEATURED, installFeatured, listFeatured } from '../src/main/featured'
+import * as stops from '../src/main/stop'
 import * as known from '../src/main/known'
 import * as T from '../src/main/tv'
 import { makeApk } from './apk-fixture'
@@ -71,6 +72,39 @@ describe('the featured list', () => {
 
   it('has only the pinned repo', () => {
     expect(FEATURED.map((f) => f.repo)).toEqual(['zar-iffs/tuckin-tv'])
+  })
+})
+
+describe('review fixes', () => {
+  it('recognises the official release from the list alone, before any install', async () => {
+    await listFeatured(fakeFetch(goodTable()))
+    expect(known.match(SHA)?.appName).toBe('Tuck-In TV')
+  })
+
+  it('turns an unexpected failure into one plain sentence, never an exception', async () => {
+    const t = goodTable()
+    t[API] = { body: 'not json at all' }
+    const r = await installFeatured('tuckin-tv', () => {}, fakeFetch(t))
+    expect(r).toMatchObject({ ok: false, summary: "Couldn't finish the download. Try again." })
+  })
+
+  it('does not install when Stop was pressed during the download', async () => {
+    const f = fakeFetch(goodTable())
+    const slow: typeof fetch = (async (u: string | URL | Request, i?: RequestInit) => {
+      if (String(u).endsWith('.apk')) stops.stop('install')
+      return f(u, i)
+    }) as typeof fetch
+    const r = await installFeatured('tuckin-tv', () => {}, slow)
+    expect(r).toMatchObject({ ok: false, summary: 'Stopped. Nothing was installed.' })
+    expect(installed()).toBe(false)
+  })
+
+  it('refuses a download whose declared size is over the cap', async () => {
+    const t = goodTable()
+    t[BASE + 'TuckInTV-0.5.3.apk'] = { body: APK_BYTES, headers: { 'content-length': String(65 * 1024 * 1024) } }
+    const r = await installFeatured('tuckin-tv', () => {}, fakeFetch(t))
+    expect(r.ok).toBe(false)
+    expect(r.summary).toBe('The download is bigger than expected.')
   })
 })
 

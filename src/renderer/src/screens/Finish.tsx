@@ -11,9 +11,9 @@ export function Finish({ results, status, onAnother }: Props): React.JSX.Element
   const connected = status.state === 'connected'
   return (
     <div className="page">
-      <h1>{results.length ? s.finishTitle : s.finishNone}</h1>
+      <h1 tabIndex={-1} ref={(el) => el?.focus()}>{results.length ? s.finishTitle : s.finishNone}</h1>
       {results.map((r, i) => (
-        <section className={`note ${r.ok ? 'ok' : 'err'}`} key={i}>
+        <section className={`note ${r.ok ? 'ok' : 'err'}`} key={i} role="status">
           <p><b className={r.ok ? 'ok' : 'err'}>{r.ok ? `✔ ${s.resultOk}` : `✖ ${s.resultFail}`}</b> · {r.summary}</p>
           {r.warnings.map((w, j) => <p className="warn" key={j}>⚠ {w}</p>)}
         </section>
