@@ -71,6 +71,10 @@ export interface FakeTv {
   device?: string
   /** CleanMyTV Home's versionName once installed; 1.0.0 when unset. */
   homeVersion?: string
+  /** What `pm install -r` answers instead of its usual Success, e.g. "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]". */
+  installResult?: string
+  /** versionName `dumpsys package` reports per package; falls back to homeVersion. */
+  versions?: Map<string, string>
   /** Free space on /data in KB; df answers nothing when unset. pm install needs 10 MB of it. */
   freeKb?: number
   /** What pm trim-caches frees, in KB. */
@@ -227,6 +231,7 @@ function sh(tv: FakeTv, cmd: string): string {
   if (cmd === 'pm trim-caches 4096G') { if (tv.freeKb !== undefined) { tv.freeKb += tv.cacheKb ?? 0; tv.cacheKb = 0 } return '' }
   if ((m = /^pm install -r(?: -d)? (\S+)$/.exec(cmd))) {
     if (!tv.files.has(m[1])) return 'Failure [INSTALL_FAILED_INVALID_URI]\n'
+    if (tv.installResult) return tv.installResult + '\n'
     if (tv.freeKb !== undefined && tv.freeKb < 10240) {
       return 'Exception occurred while executing: android.os.ParcelableException: java.io.IOException: Requested internal only, but not enough space\n'
     }
@@ -327,7 +332,7 @@ function sh(tv: FakeTv, cmd: string): string {
   }
   if ((m = /^dumpsys package (\S+) \| grep/.exec(cmd))) {
     if (!tv.packages.has(m[1])) return ''
-    return m[1] === 'com.gathin.tvhome' ? '    versionName=2.4\n' : `    versionName=${tv.homeVersion ?? '1.0.0'}\n`
+    return m[1] === 'com.gathin.tvhome' ? '    versionName=2.4\n' : `    versionName=${tv.versions?.get(m[1]) ?? tv.homeVersion ?? '1.0.0'}\n`
   }
   if ((m = /^screencap -p (\S+)$/.exec(cmd))) { tv.files.set(m[1], tv.screenshot); return '' }
   if ((m = /^ls (\S+)\/wallpapers/.exec(cmd))) return [...tv.files.keys()].filter((f) => f.startsWith(m![1] + '/wallpapers/')).map((f) => f.split('/').pop()).join('\n') + '\n'

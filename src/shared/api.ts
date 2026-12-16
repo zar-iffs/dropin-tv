@@ -74,3 +74,51 @@ export interface LogLine {
   text: string
   time: number
 }
+
+// ---- DropIn TV's own types ----------------------------------------------------------------------
+
+/** A file that matches a release the app knows is official. */
+export interface KnownMatch {
+  appName: string
+  version: string
+  /** Where the release lives, e.g. "github.com/zar-iffs/tuckin-tv". */
+  source: string
+}
+
+/** An .apk the user picked, read and checked, not yet installed. */
+export interface AppFile {
+  path: string
+  file: string
+  size: number
+  package: string
+  versionName: string | null
+  /** Lower-case hex SHA-256 of the file. */
+  sha256: string
+  /** The version already on the TV, or null when the TV doesn't have the app. */
+  installed: string | null
+  known: KnownMatch | null
+}
+
+/** A picked file that can't be installed, with the reason in plain words. */
+export interface Skipped {
+  file: string
+  reason: string
+}
+
+export interface InstallResult {
+  file: string
+  ok: boolean
+  /** One line for the user. */
+  summary: string
+  /** Plain-words things to know or do. Never a raw Android error code. */
+  warnings: string[]
+  /** Android's own answer, for the Details drawer only. */
+  details?: string
+}
+
+/** Bytes of one upload, in chunks. */
+export interface Progress {
+  file: string
+  sent: number
+  total: number
+}
