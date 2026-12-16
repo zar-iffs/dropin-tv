@@ -20,6 +20,12 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
 
   const loadFeatured = useCallback(async () => { setFeatured(null); setFeatured(await window.dropin.listFeatured()) }, [])
   useEffect(() => { void loadFeatured() }, [loadFeatured])
+  // Look again whenever the window comes back into view, so a release published meanwhile is picked up without a restart.
+  useEffect(() => {
+    const again = (): void => { if (!running.current) void window.dropin.listFeatured().then(setFeatured).catch(() => {}) }
+    window.addEventListener('focus', again)
+    return () => window.removeEventListener('focus', again)
+  }, [])
   useEffect(() => window.dropin.onProgress((p) => {
     if (p.tool !== 'install' || !('file' in p)) return
     setLabel(fill(s.sending, { file: p.file })); setPct(p.total ? Math.min(100, Math.round((p.sent / p.total) * 100)) : 0)
