@@ -43,7 +43,6 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, script: dist:win }
-          - { os: macos-latest, script: dist:mac }
           - { os: ubuntu-latest, script: dist:linux }
     runs-on: ${{ matrix.os }}
     steps:
@@ -83,5 +82,41 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: DropIn TV ${{ needs.test.outputs.version }}
           body: |
-            Installers for Windows (.exe), Mac (.dmg) and Linux (.AppImage). They are not signed: see the README for the first-run warnings. Check a download against `SHA256SUMS`.
+            Installers for Windows (.exe) and Linux (.AppImage); the Mac (.dmg) is added a little later when its build finishes. They are not signed: see the README for the first-run warnings. Check a download against `SHA256SUMS`.
           files: installers/*
+
+  # Mac runners are often slow to start, so the Mac installer is built and added to the release separately
+  # and never holds up the Windows and Linux downloads.
+  build-mac:
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm pkg set version="${{ needs.test.outputs.version }}"
+      - run: npm run dist:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-macos
+          path: dist/*.dmg
+
+  release-mac:
+    if: ${{ !cancelled() && needs.build-mac.result == 'success' && needs.release.result == 'success' }}
+    needs: [test, build-mac, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: installers-macos, path: mac }
+      - name: Checksums
+        run: cd mac && sha256sum * > SHA256SUMS-mac && cat SHA256SUMS-mac
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.test.outputs.version }}
+          files: mac/*
