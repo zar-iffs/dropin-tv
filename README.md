@@ -6,6 +6,10 @@ Put an app on your Google TV or Android TV from your computer. Download the app 
 
 Works on Windows, macOS and Linux. It does one job: installing apps. It does not remove apps, change your home screen or touch anything else on the TV.
 
+## Is this the easiest way?
+
+Not always. If you only want one app and have no computer handy, the Downloader app on the TV with the app's code is simpler, and Tuck-In TV's release page may list a code for it. DropIn TV is for when you have a computer and want a checked install: it compares the file's fingerprint with the official release, needs no extra app left on the TV, and handles apps that have no short code.
+
 ## Download
 
 Get the installer for your computer from the [latest release](https://github.com/zar-iffs/dropin-tv/releases/latest). Each release lists a `SHA256SUMS` file so you can check what you downloaded.
