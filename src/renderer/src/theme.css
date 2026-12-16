@@ -75,3 +75,4 @@ ol.plain, ul.plain { margin: 0; padding-left: 22px; display: flex; flex-directio
 
 .icon { width: 56px; height: 56px; border-radius: 14px; flex: none; object-fit: cover; background: var(--card2); }
 .icon.tile { display: grid; place-items: center; font: 700 26px 'Poppins', sans-serif; color: var(--amber); border: 1px solid var(--line); }
+.badge.feat { color: var(--amber); border-color: var(--amber); padding: 1px 10px; font-size: 14px; }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fill } from '@shared/i18n'
 import type { AppFile, ConnStatus, FeaturedApp, InstallResult, Skipped } from '@shared/api'
+import { featuredIconById, featuredIconByPackage } from '../featuredIcons'
 import { strings as s } from '../strings'
 
 const mb = (n: number): string => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(n > 10 * 1024 * 1024 ? 0 : 1)} MB`)
@@ -58,8 +59,9 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
             const text = f.installed === null ? s.featuredInstall : same ? s.featuredAgain : s.featuredUpdate
             return (
               <div className="row wrap" key={f.id}>
+                <img className="icon" src={featuredIconById[f.id]} alt="" width={56} height={56} />
                 <div className="grow">
-                  <h3>{f.name}</h3><p>{f.blurb}</p>
+                  <div className="row"><h3>{f.name}</h3><span className="badge feat">★ {s.featuredBadge}</span></div><p>{f.blurb}</p>
                   <p className="muted">{f.installed ? fill(s.versionOnTv, { version: f.installed }) : s.versionNotOnTv}{f.latest ? ` · ${fill(s.versionLatest, { version: f.latest })}` : ''}</p>
                   <p className="muted">{s.featuredFrom}</p>
                   {f.latest === null && <p className="warn" role="alert">{s.githubDown} <button className="link" onClick={loadFeatured}>{s.tryAgain}</button></p>}
@@ -85,7 +87,7 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
       {files.map((f) => (
         <section className="card" key={f.sha256}>
           <div className="row wrap space">
-            {f.icon ? <img className="icon" src={f.icon} alt="" width={56} height={56} /> : <span className="icon tile" aria-hidden="true">{(f.known?.appName ?? f.package).charAt(0).toUpperCase()}</span>}
+            {(f.icon ?? featuredIconByPackage[f.package]) ? <img className="icon" src={(f.icon ?? featuredIconByPackage[f.package])!} alt="" width={56} height={56} /> : <span className="icon tile" aria-hidden="true">{(f.known?.appName ?? f.package).charAt(0).toUpperCase()}</span>}
             <div className="grow">
               <h3>{f.known?.appName ?? f.package}{f.versionName ? ` ${f.versionName}` : ''}</h3>
               <p className="muted">{f.file} · {mb(f.size)}</p>

@@ -49,6 +49,7 @@ export const strings = {
   installTitle: 'Choose what to install',
   connectedBadge: 'Connected: {name}',
   disconnect: 'Disconnect',
+  featuredBadge: 'Featured',
   featuredTitle: 'Ready to install',
   featuredFrom: 'From the official release on GitHub, checked before it is installed.',
   featuredInstall: 'Install {name}',
