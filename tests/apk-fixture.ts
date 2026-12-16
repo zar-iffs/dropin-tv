@@ -27,19 +27,27 @@ export function manifest(pkg: string, versionName: string, versionCode: number):
   return Buffer.concat([head, body])
 }
 
-/** A zip holding one deflated file. */
-export function zip(name: string, content: Buffer): Buffer {
-  const packed = deflateRawSync(content)
-  const n = Buffer.from(name)
-  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt32LE(packed.length, 18); local.writeUInt32LE(content.length, 22); local.writeUInt16LE(n.length, 26)
-  const central = Buffer.alloc(46); central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10); central.writeUInt32LE(packed.length, 20); central.writeUInt32LE(content.length, 24); central.writeUInt16LE(n.length, 28); central.writeUInt32LE(0, 42)
-  const cdStart = local.length + n.length + packed.length
-  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(central.length + n.length, 12); end.writeUInt32LE(cdStart, 16)
-  return Buffer.concat([local, n, packed, central, n, end])
+/** A zip holding the given deflated files. */
+export function zipMany(files: [string, Buffer][]): Buffer {
+  const locals: Buffer[] = []; const centrals: Buffer[] = []
+  let offset = 0
+  for (const [name, content] of files) {
+    const packed = deflateRawSync(content)
+    const n = Buffer.from(name)
+    const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt32LE(packed.length, 18); local.writeUInt32LE(content.length, 22); local.writeUInt16LE(n.length, 26)
+    const central = Buffer.alloc(46); central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10); central.writeUInt32LE(packed.length, 20); central.writeUInt32LE(content.length, 24); central.writeUInt16LE(n.length, 28); central.writeUInt32LE(offset, 42)
+    locals.push(local, n, packed); centrals.push(central, n)
+    offset += local.length + n.length + packed.length
+  }
+  const cd = Buffer.concat(centrals)
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16)
+  return Buffer.concat([...locals, cd, end])
 }
 
+/** A zip holding one deflated file. */
+export const zip = (name: string, content: Buffer): Buffer => zipMany([[name, content]])
 
 /** A minimal APK: a zip holding a binary AndroidManifest.xml with this package and version. */
-export function makeApk(pkg: string, versionName: string, versionCode = 1): Buffer {
-  return zip('AndroidManifest.xml', manifest(pkg, versionName, versionCode))
+export function makeApk(pkg: string, versionName: string, versionCode = 1, extra: Record<string, Buffer> = {}): Buffer {
+  return zipMany([['AndroidManifest.xml', manifest(pkg, versionName, versionCode)], ...Object.entries(extra)])
 }

@@ -119,3 +119,51 @@ export function apkInfo(apk: Buffer): ApkInfo | null {
     return null
   }
 }
+
+interface ZipName { name: string; size: number }
+
+/** The names and uncompressed sizes of the files in a zip. */
+export function zipNames(zip: Buffer): ZipName[] {
+  const from = Math.max(0, zip.length - 65557)
+  let eocd = -1
+  for (let i = zip.length - 22; i >= from; i--) if (zip.readUInt32LE(i) === 0x06054b50) { eocd = i; break }
+  if (eocd < 0) return []
+  const count = zip.readUInt16LE(eocd + 10)
+  let p = zip.readUInt32LE(eocd + 16)
+  const out: ZipName[] = []
+  for (let n = 0; n < count && p + 46 <= zip.length; n++) {
+    if (zip.readUInt32LE(p) !== 0x02014b50) break
+    const nameLen = zip.readUInt16LE(p + 28)
+    out.push({ name: zip.toString('utf8', p + 46, p + 46 + nameLen), size: zip.readUInt32LE(p + 24) })
+    p += 46 + nameLen + zip.readUInt16LE(p + 30) + zip.readUInt16LE(p + 32)
+  }
+  return out
+}
+
+const ICON_MAX = 150 * 1024
+const DENSITY: [RegExp, number][] = [[/xxhdpi/, 6], [/xhdpi/, 5], [/xxxhdpi/, 4], [/hdpi/, 3], [/mdpi/, 2], [/ldpi/, 1]]
+
+/**
+ * A picture of the app for the file card, as a data: URL, or null. This reads ordinary launcher pictures only
+ * (res/mipmap* and res/drawable* files named like ic_launcher); icons that exist only as Android's own
+ * drawing format, or under obfuscated names, give null and the card shows a letter instead.
+ */
+export function apkIcon(apk: Buffer): string | null {
+  let best: { name: string; score: number } | null = null
+  for (const { name, size } of zipNames(apk)) {
+    const m = /^res\/(?:mipmap|drawable)([^/]*)\/([^/]+)\.(png|webp)$/i.exec(name)
+    if (!m || size > ICON_MAX || size < 200) continue
+    const base = m[2].toLowerCase()
+    if (/foreground|background|monochrome|notification|splash/.test(base)) continue
+    const kind = base === 'ic_launcher' ? 4 : /^(app_icon|icon|logo|ic_launcher_new)$/.test(base) ? 3 : base === 'ic_launcher_round' ? 2 : /^ic_launcher/.test(base) ? 1 : 0
+    if (!kind) continue
+    const density = DENSITY.find(([re]) => re.test(m[1].toLowerCase()))?.[1] ?? 2
+    const score = kind * 10 + density
+    if (!best || score > best.score) best = { name, score }
+  }
+  if (!best) return null
+  const data = zipEntry(apk, best.name)
+  if (!data || data.length > ICON_MAX) return null
+  const ext = best.name.toLowerCase().endsWith('.webp') ? 'webp' : 'png'
+  return `data:image/${ext};base64,${data.toString('base64')}`
+}

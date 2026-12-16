@@ -88,6 +88,8 @@ export interface KnownMatch {
 /** An .apk the user picked, read and checked, not yet installed. */
 export interface AppFile {
   path: string
+  /** The app's launcher picture as a data: URL, or null when it can't be read. */
+  icon: string | null
   file: string
   size: number
   package: string

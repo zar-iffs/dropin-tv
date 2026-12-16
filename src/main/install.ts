@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import { AdbError } from './adb/client'
-import { apkInfo } from './apk'
+import { apkIcon, apkInfo } from './apk'
 import { t, UiError } from './i18n'
 import * as known from './known'
 import { log } from './log'
@@ -63,7 +63,7 @@ export async function inspect(paths: string[]): Promise<{ files: AppFile[]; skip
       if (!info || !T.PACKAGE_RE.test(info.package)) { skipped.push({ file, reason: t("This doesn't look like an Android app.") }); continue }
       const sha256 = createHash('sha256').update(data).digest('hex')
       files.push({
-        path, file, size: data.length, package: info.package, versionName: info.versionName ?? null, sha256,
+        path, file, size: data.length, icon: apkIcon(data), package: info.package, versionName: info.versionName ?? null, sha256,
         installed: await installedVersion(info.package), known: known.match(sha256)
       })
     } catch (e) {

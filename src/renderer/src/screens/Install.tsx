@@ -85,6 +85,7 @@ export function Install({ status, onDone, onBusy }: Props): React.JSX.Element {
       {files.map((f) => (
         <section className="card" key={f.sha256}>
           <div className="row wrap space">
+            {f.icon ? <img className="icon" src={f.icon} alt="" width={56} height={56} /> : <span className="icon tile" aria-hidden="true">{(f.known?.appName ?? f.package).charAt(0).toUpperCase()}</span>}
             <div className="grow">
               <h3>{f.known?.appName ?? f.package}{f.versionName ? ` ${f.versionName}` : ''}</h3>
               <p className="muted">{f.file} · {mb(f.size)}</p>

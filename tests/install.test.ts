@@ -147,3 +147,15 @@ describe('installing', () => {
     expect([...tv.files.keys()].filter((k) => k.includes('dropin'))).toEqual([])
   })
 })
+
+describe('the picture on inspect', () => {
+  it('carries the app picture, or null', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dropin-icon-'))
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(400, 1)])
+    writeFileSync(join(dir, 'with.apk'), makeApk('com.with.icon', '1.0', 1, { 'res/mipmap-xxhdpi/ic_launcher.png': png }))
+    writeFileSync(join(dir, 'without.apk'), makeApk('com.no.icon', '1.0'))
+    const r = await inspect([join(dir, 'with.apk'), join(dir, 'without.apk')])
+    expect(r.files.map((f) => f.icon === null)).toEqual([false, true])
+    expect(r.files[0].icon).toMatch(/^data:image\/png;base64,/)
+  })
+})
