@@ -1,0 +1,27 @@
+appId: io.github.zariffs.dropintv
+productName: DropIn TV
+copyright: Copyright (c) 2026 zar-iffs
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - LICENSE
+  - LICENSES/**
+extraResources: []
+# Unsigned on purpose: no accounts, no certificates. The README explains the first-run warnings.
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  artifactName: DropIn-TV-${version}-Windows-Setup.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target: [{ target: dmg, arch: [arm64, x64] }]
+  category: public.app-category.utilities
+  identity: null
+  artifactName: DropIn-TV-${version}-Mac-${arch}.${ext}
+linux:
+  target: [AppImage]
+  category: Utility
+  artifactName: DropIn-TV-${version}.${ext}
