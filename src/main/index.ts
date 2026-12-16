@@ -8,6 +8,7 @@ import { inspect, installOne } from './install'
 import { setSinks, sessionLog } from './log'
 import { configurePaths, paths } from './paths'
 import { pair } from './pair'
+import { checkForUpdate } from './update'
 import * as stops from './stop'
 import * as T from './tv'
 import type { InstallResult } from '@shared/api'
@@ -62,6 +63,8 @@ function wire(): void {
   ipcMain.handle('apps:stop', () => { stops.stop('install') })
   ipcMain.handle('featured:list', () => listFeatured())
   ipcMain.handle('featured:install', (_e, id) => alone(() => installFeatured(str(id, 40), (pr) => send('ev:progress', { tool: 'install', ...pr }))))
+  ipcMain.handle('app:version', () => app.getVersion())
+  ipcMain.handle('app:update', () => checkForUpdate(app.getVersion()))
   ipcMain.handle('app:log', () => sessionLog())
   ipcMain.handle('app:copy', (_e, text) => { clipboard.writeText(str(text, 200_000)) })
   ipcMain.handle('app:link', async (_e, url) => { const u = str(url, 200); if (LINKS.test(u)) await shell.openExternal(u) })

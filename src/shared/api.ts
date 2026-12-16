@@ -138,6 +138,9 @@ export interface FeaturedApp {
   installed: string | null
 }
 
+/** The answer to "is there a newer DropIn TV?". */
+export interface UpdateInfo { ok: boolean; current: string; latest: string | null; newer: boolean; url: string }
+
 /** What the window can ask the app to do. Everything else stays in the main process. */
 export interface DropInApi {
   // The TV
@@ -159,6 +162,9 @@ export interface DropInApi {
   stopInstall(): Promise<void>
   listFeatured(): Promise<FeaturedApp[]>
   installFeatured(id: string): Promise<InstallResult>
+  // About and updates
+  appVersion(): Promise<string>
+  checkUpdate(): Promise<UpdateInfo>
   // Details drawer and reports
   sessionLog(): Promise<string>
   copyText(text: string): Promise<void>

@@ -44,7 +44,7 @@ An app file can pretend to be anything. DropIn TV shows a green "Matches the off
 
 ## Privacy
 
-No accounts, no analytics, no tracking. The app talks to your TV on your local network. It reaches the internet only to download Google's platform-tools once if you need pairing (`dl.google.com`, checked against a fixed SHA-256) and to read the Tuck-In TV release on `github.com`.
+No accounts, no analytics, no tracking. The app talks to your TV on your local network. It reaches the internet only to download Google's platform-tools once if you need pairing (`dl.google.com`, checked against a fixed SHA-256) to read the Tuck-In TV release on `github.com`, and to check this project's latest release for the About > Check for updates button (and once quietly at launch). It never installs an update by itself: it only tells you and links to the releases page.
 
 ## Why a computer, not a phone
 

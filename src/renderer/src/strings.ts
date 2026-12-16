@@ -99,6 +99,22 @@ export const strings = {
   checkOff: 'Debugging is off',
   checkOn: 'Still on',
 
+  // About and updates
+  about: 'About',
+  aboutTitle: 'About DropIn TV',
+  aboutVersion: 'Version {version}',
+  aboutText: 'Puts apps on your Google TV or Android TV from this computer. Free and open source (MIT licence). No accounts, no tracking.',
+  aboutCredit: 'The TV connection code comes from CleanMyTV by Vivek (MIT licence). Thank you.',
+  aboutSource: 'DropIn TV on GitHub',
+  aboutCreditLink: 'CleanMyTV on GitHub',
+  checkUpdates: 'Check for updates',
+  checkingUpdates: 'Checking...',
+  upToDate: "You have the newest version.",
+  updateAvailable: 'Version {latest} is available (you have {current}).',
+  updateDownload: 'Get the new version',
+  updateFailed: "Couldn't check for updates. Check your internet connection and try again.",
+  updateBanner: 'A newer DropIn TV is available: {latest}.',
+
   // Safety note
   safetyNote: "Only install apps from the app maker's official page.",
   lostTv: 'Lost the TV. Wake it and connect again.'
