@@ -122,3 +122,16 @@ export interface Progress {
   sent: number
   total: number
 }
+
+/** An app the Install screen offers as a one-tap download from its maker's GitHub releases. */
+export interface FeaturedApp {
+  id: string
+  name: string
+  blurb: string
+  repo: string
+  package: string
+  /** The newest release's version, or null when GitHub couldn't be reached. */
+  latest: string | null
+  /** The version on the TV, or null. */
+  installed: string | null
+}
