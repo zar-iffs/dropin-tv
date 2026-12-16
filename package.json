@@ -19,6 +19,7 @@
     "build": "electron-vite build",
     "fake-tv": "tsx scripts/fake-tv.ts",
     "contrast": "node scripts/contrast.mjs",
+    "postinstall": "node scripts/postinstall.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "dist:mac": "electron-vite build && electron-builder --mac --publish never",
