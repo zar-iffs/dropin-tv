@@ -1,0 +1,38 @@
+{
+  "name": "dropin-tv",
+  "productName": "DropIn TV",
+  "version": "0.1.0",
+  "description": "Install apps on your Google TV or Android TV from your computer. Drop an APK in, no codes or commands.",
+  "license": "MIT",
+  "author": "zar-iffs",
+  "homepage": "https://github.com/zar-iffs/dropin-tv",
+  "repository": { "type": "git", "url": "https://github.com/zar-iffs/dropin-tv.git" },
+  "bugs": { "url": "https://github.com/zar-iffs/dropin-tv/issues" },
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "dist:mac": "electron-vite build && electron-builder --mac --publish never",
+    "dist:win": "electron-vite build && electron-builder --win --publish never",
+    "dist:linux": "electron-vite build && electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "electron": "^44.9.1",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^6.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
