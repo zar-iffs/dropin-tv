@@ -4,6 +4,7 @@ copyright: Copyright (c) 2026 zar-iffs
 directories:
   buildResources: build
   output: dist
+electronLanguages: [en-US]
 files:
   - out/**
   - LICENSE

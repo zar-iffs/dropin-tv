@@ -27,6 +27,8 @@
     "dist:linux": "electron-vite build && electron-builder --linux --publish never"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/poppins": "^5.3.1",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -34,15 +36,11 @@
     "electron": "^44.9.1",
     "electron-builder": "^26.15.3",
     "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
     "vitest": "^4.1.12"
-  },
-  "dependencies": {
-    "@fontsource/inter": "^5.3.2",
-    "@fontsource/poppins": "^5.3.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
   }
 }
