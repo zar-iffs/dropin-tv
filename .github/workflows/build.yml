@@ -1,10 +1,8 @@
 name: Build installers
-# Every push to main that changes the app builds Windows, Mac and Linux installers and publishes them as a
-# release named after the run (0.1.<run number>). Pushing a tag such as v0.2.0 builds that exact version instead.
+# Paused: DropIn TV is no longer actively developed, so pushes no longer build anything.
+# To publish a new version, push a tag such as v0.2.0 or run this workflow by hand (it builds but does not release).
 on:
   push:
-    branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE*']
     tags: ['v*']
   workflow_dispatch:
 

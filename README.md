@@ -1,5 +1,7 @@
 # DropIn TV
 
+> **Status: finished, not actively developed.** DropIn TV works (v0.1.5 is the last release), but it is an Electron app, so the installer is about 106 MB and it takes about 300 MB once installed. For installing a single app, the Downloader app on the TV is simpler. DropIn TV is still useful for a checked install from a computer. Issues are welcome, but expect slow replies.
+
 Put an app on your Google TV or Android TV from your computer. Download the app from its maker's official page, drop the file into DropIn TV, and it goes onto the TV. No codes, no file managers, no commands.
 
 ![Install screen](docs/screenshots/install.png)
